@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peso Sense Ipon Challenge — ₱53,750.00 Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Circle slot styling and pop animation */
+    .ipon-circle {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ipon-circle:hover {
+      transform: scale(1.12);
+    }
+
+    .ipon-circle:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.65);
+        opacity: 0.5;
+      }
+      70% {
+        transform: scale(1.16);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .circle-saved-anim {
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar for wide circle rows on small screens */
+    .grid-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .grid-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast / Status Banner Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation & Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Title & Challenge Badge -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <!-- Inline SVG Piggy/Peso Icon -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                Peso Sense Ipon Challenge
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 tabular-nums">
+                ₱53,750.00 Goal • 540 Pcs
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Interactive coins &amp; bills tracker from ₱1 to ₱1,000 with auto-save &amp; deposit logging
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Controls: Sound toggle, Export/Import, Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="soundToggleBtn"
+            type="button"
+            onclick="toggleSound()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+            title="Toggle subtle sound effects"
+          >
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel">Sound On</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="exportBackupJSON()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export JSON
+          </button>
+
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import JSON
+            <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top KPI Summary Bar -->
+    <section aria-label="Challenge Progress Summary" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <!-- Target Goal -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-xs font-medium text-slate-500">Target Goal</div>
+          <div id="kpiTarget" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">₱53,750.00</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">9 Denominations</div>
+        </div>
+
+        <!-- Total Saved -->
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+          <div class="text-xs font-medium text-emerald-700">Total Saved</div>
+          <div id="kpiSaved" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">₱0.00</div>
+          <div id="kpiSavedSub" class="text-[11px] text-emerald-600/80 mt-0.5 tabular-nums">Keep going!</div>
+        </div>
+
+        <!-- Remaining -->
+        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-100">
+          <div class="text-xs font-medium text-amber-800">Remaining</div>
+          <div id="kpiRemaining" class="text-lg sm:text-xl font-bold text-amber-900 mt-1 tabular-nums">₱53,750.00</div>
+          <div class="text-[11px] text-amber-700/80 mt-0.5">To reach goal</div>
+        </div>
+
+        <!-- Completion % -->
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+          <div class="text-xs font-medium text-indigo-700">Completion</div>
+          <div id="kpiPercent" class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1 tabular-nums">0.0%</div>
+          <div class="text-[11px] text-indigo-600/80 mt-0.5">Overall progress</div>
+        </div>
+
+        <!-- Pieces Saved -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-xs font-medium text-slate-500">Pieces Saved</div>
+          <div id="kpiPieces" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">0 / 540</div>
+          <div id="kpiPiecesRem" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">540 pcs left</div>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+          <div class="text-xs font-medium text-slate-500">Challenge Status</div>
+          <div class="mt-1.5">
+            <span id="kpiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+              Not Started
+            </span>
+          </div>
+          <div id="kpiMilestoneHint" class="text-[11px] text-slate-400 mt-1">Mark circles or log deposits</div>
+        </div>
+      </div>
+
+      <!-- Smooth Overall Progress Bar -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between text-xs font-medium mb-2">
+          <span class="text-slate-600">Overall Ipon Challenge Progress</span>
+          <span id="overallBarText" class="text-slate-800 font-semibold tabular-nums">₱0.00 of ₱53,750.00 (0.0%)</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/70">
+          <div
+            id="overallProgressBar"
+            class="h-full rounded-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-500 transition-all duration-500 ease-out"
+            style="width: 0%;"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Mode Navigation Tabs -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div role="tablist" aria-label="Tracker Views" class="inline-flex flex-wrap p-1 rounded-2xl bg-slate-200/75 border border-slate-200/80 self-start">
+        <button
+          id="tab-grid"
+          role="tab"
+          aria-selected="true"
+          type="button"
+          onclick="switchTab('grid')"
+          class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer"
+        >
+          <span>⭕</span>
+          <span>Circle Grid</span>
+        </button>
+
+        <button
+          id="tab-breakdown"
+          role="tab"
+          aria-selected="false"
+          type="button"
+          onclick="switchTab('breakdown')"
+          class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+        >
+          <span>📊</span>
+          <span>Breakdown &amp; Chart</span>
+        </button>
+
+        <button
+          id="tab-log"
+          role="tab"
+          aria-selected="false"
+          type="button"
+          onclick="switchTab('log')"
+          class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+        >
+          <span>🧾</span>
+          <span>Deposit Log</span>
+          <span id="logCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700 tabular-nums">0</span>
+        </button>
+      </div>
+
+      <!-- Quick Filter / Helper on Grid Tab -->
+      <div id="gridFilterBar" class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-500 font-medium">Filter:</span>
+        <button type="button" onclick="setDenomFilter('all')" id="filter-all" class="denom-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition cursor-pointer">
+          All (9)
+        </button>
+        <button type="button" onclick="setDenomFilter('coins')" id="filter-coins" class="denom-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
+          Coins (₱1, ₱5, ₱10)
+        </button>
+        <button type="button" onclick="setDenomFilter('bills')" id="filter-bills" class="denom-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
+          Bills (₱20 – ₱1,000)
+        </button>
+        <button type="button" onclick="setDenomFilter('incomplete')" id="filter-incomplete" class="denom-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
+          In Progress
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: INTERACTIVE CIRCLE GRID VIEW -->
+    <section id="panel-grid" role="tabpanel" aria-labelledby="tab-grid" class="space-y-4">
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm text-indigo-950">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold">💡 How to track:</span>
+          <span>Click any circle to mark/unmark a saved coin or bill, or use <strong>+1</strong>, <strong>Fill Row</strong>, or <strong>Clear</strong> on any row.</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs shrink-0">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-400 bg-white inline-block"></span>
+            Unmarked
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-emerald-600 inline-block"></span>
+            Saved
+          </span>
+        </div>
+      </div>
+
+      <!-- Denominations Container (Rendered via JS) -->
+      <div id="denominationsGridContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: DENOMINATION BREAKDOWN & VISUAL CHART VIEW -->
+    <section id="panel-breakdown" role="tabpanel" aria-labelledby="tab-breakdown" class="hidden space-y-6">
+      <!-- Visual Target vs Saved Chart Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Target vs. Saved Amount by Denomination</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Visual comparison of peso value across all 9 coins and bills</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 text-slate-600">
+              <span class="w-3 h-3 rounded-sm bg-slate-200 inline-block"></span>
+              Target Subtotal
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-emerald-700">
+              <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>
+              Saved Subtotal
+            </span>
+          </div>
+        </div>
+
+        <div id="breakdownChartContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- Breakdown Table Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Denomination Breakdown Table</h2>
+            <p class="text-xs text-slate-500">Detailed piece counts, subtotals, and remaining balances</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Denomination</th>
+                <th class="py-3.5 px-3 text-right">Target Pcs</th>
+                <th class="py-3.5 px-3 text-right">Saved Pcs</th>
+                <th class="py-3.5 px-3 text-right">Rem. Pcs</th>
+                <th class="py-3.5 px-4 text-right">Target Subtotal</th>
+                <th class="py-3.5 px-4 text-right">Saved Subtotal</th>
+                <th class="py-3.5 px-4 text-right">Remaining</th>
+                <th class="py-3.5 px-4 w-40">Progress</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownTableBody" class="divide-y divide-slate-100 text-sm tabular-nums"></tbody>
+            <tfoot id="breakdownTableFoot" class="bg-slate-900 text-white font-bold text-sm tabular-nums"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEPOSIT LOG PANEL -->
+    <section id="panel-log" role="tabpanel" aria-labelledby="tab-log" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Log Entry Form -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 lg:col-span-1 self-start">
+          <h2 class="text-lg font-bold text-slate-900">Log a Deposit</h2>
+          <p class="text-xs text-slate-500 mt-0.5 mb-4">Record cash put into your ipon and optionally sync pieces to the circle grid.</p>
+
+          <form id="depositForm" onsubmit="handleAddDeposit(event)" class="space-y-4">
+            <div>
+              <label for="depositDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input
+                id="depositDate"
+                type="date"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="depositDenom" class="block text-xs font-semibold text-slate-700 mb-1">Denomination</label>
+              <select
+                id="depositDenom"
+                onchange="updateDepositPreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              ></select>
+            </div>
+
+            <div>
+              <label for="depositPieces" class="block text-xs font-semibold text-slate-700 mb-1">Pieces Added</label>
+              <input
+                id="depositPieces"
+                type="number"
+                min="1"
+                max="500"
+                value="1"
+                required
+                oninput="updateDepositPreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="depositNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+              <input
+                id="depositNotes"
+                type="text"
+                maxlength="120"
+                placeholder="e.g., Weekly allowance change, market sukli"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-medium">Deposit Amount:</span>
+                <span id="depositAmountPreview" class="text-sm font-extrabold text-emerald-700 tabular-nums">₱1.00</span>
+              </div>
+
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  id="depositSyncGrid"
+                  type="checkbox"
+                  checked
+                  class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <span class="text-xs text-slate-600 leading-snug">
+                  Also mark <strong id="depositSyncCountLabel">1</strong> unmarked circle(s) on the grid
+                </span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold shadow-xs transition cursor-pointer"
+            >
+              + Add Deposit Entry
+            </button>
+          </form>
+        </div>
+
+        <!-- Deposit History Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden lg:col-span-2 flex flex-col">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Deposit History</h2>
+              <p class="text-xs text-slate-500">Chronological log of recorded deposits with running total</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Logged Total</div>
+              <div id="loggedTotalAmount" class="text-lg font-extrabold text-indigo-700 tabular-nums">₱0.00</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-3">Denomination</th>
+                  <th class="py-3 px-3 text-right">Pcs</th>
+                  <th class="py-3 px-3 text-right">Amount</th>
+                  <th class="py-3 px-3 text-right">Running Total</th>
+                  <th class="py-3 px-3">Notes</th>
+                  <th class="py-3 px-3 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="depositLogBody" class="divide-y divide-slate-100 text-sm tabular-nums"></tbody>
+            </table>
+          </div>
+
+          <div id="depositEmptyState" class="py-12 px-6 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">
+              🧾
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">No deposits logged yet</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+              Use the form on the left to log your first coin or bill deposit and track your running total.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Peso Sense Ipon Challenge • 540 Total Pieces • ₱53,750.00 Target</div>
+      <div>Progress saves automatically in your browser (localStorage)</div>
+    </div>
+  </footer>
+
+  <!-- Custom Reset Confirmation Modal (No browser confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-lg">
+          !
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Reset Ipon Challenge?</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            This will unmark all <strong>540 circles</strong> across all 9 denominations and clear your <strong>Deposit Log</strong>. Consider exporting a JSON backup first if you want to keep a copy.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetChallenge()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer"
+        >
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Peso Sense Ipon Challenge Configuration
+     * Exact 9 denominations totaling 540 pieces and ₱53,750.00
+     */
+    const DENOMINATIONS = [
+      {
+        id: 'p1',
+        value: 1,
+        label: '₱1 Coin',
+        shortLabel: '₱1',
+        type: 'coin',
+        targetPcs: 100,
+        rows: 10,
+        cols: 10,
+        subtotal: 100,
+        badgeClass: 'bg-stone-100 text-stone-800 border-stone-300',
+        accentClass: 'text-stone-700',
+        barClass: 'bg-stone-600',
+        visualBadge: '₱1'
+      },
+      {
+        id: 'p5',
+        value: 5,
+        label: '₱5 Coin',
+        shortLabel: '₱5',
+        type: 'coin',
+        targetPcs: 90,
+        rows: 9,
+        cols: 10,
+        subtotal: 450,
+        badgeClass: 'bg-zinc-200/80 text-zinc-800 border-zinc-300',
+        accentClass: 'text-zinc-700',
+        barClass: 'bg-zinc-600',
+        visualBadge: '₱5'
+      },
+      {
+        id: 'p10',
+        value: 10,
+        label: '₱10 Coin',
+        shortLabel: '₱10',
+        type: 'coin',
+        targetPcs: 80,
+        rows: 8,
+        cols: 10,
+        subtotal: 800,
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        accentClass: 'text-amber-800',
+        barClass: 'bg-amber-600',
+        visualBadge: '₱10'
+      },
+      {
+        id: 'p20',
+        value: 20,
+        label: '₱20 Bill',
+        shortLabel: '₱20',
+        type: 'bill',
+        targetPcs: 70,
+        rows: 7,
+        cols: 10,
+        subtotal: 1400,
+        badgeClass: 'bg-orange-100 text-orange-900 border-orange-300',
+        accentClass: 'text-orange-800',
+        barClass: 'bg-orange-500',
+        visualBadge: '₱20'
+      },
+      {
+        id: 'p50',
+        value: 50,
+        label: '₱50 Bill',
+        shortLabel: '₱50',
+        type: 'bill',
+        targetPcs: 60,
+        rows: 6,
+        cols: 10,
+        subtotal: 3000,
+        badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
+        accentClass: 'text-rose-800',
+        barClass: 'bg-rose-500',
+        visualBadge: '₱50'
+      },
+      {
+        id: 'p100',
+        value: 100,
+        label: '₱100 Bill',
+        shortLabel: '₱100',
+        type: 'bill',
+        targetPcs: 50,
+        rows: 5,
+        cols: 10,
+        subtotal: 5000,
+        badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
+        accentClass: 'text-purple-800',
+        barClass: 'bg-purple-600',
+        visualBadge: '₱100'
+      },
+      {
+        id: 'p200',
+        value: 200,
+        label: '₱200 Bill',
+        shortLabel: '₱200',
+        type: 'bill',
+        targetPcs: 40,
+        rows: 4,
+        cols: 10,
+        subtotal: 8000,
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        accentClass: 'text-emerald-800',
+        barClass: 'bg-emerald-600',
+        visualBadge: '₱200'
+      },
+      {
+        id: 'p500',
+        value: 500,
+        label: '₱500 Bill',
+        shortLabel: '₱500',
+        type: 'bill',
+        targetPcs: 30,
+        rows: 3,
+        cols: 10,
+        subtotal: 15000,
+        badgeClass: 'bg-yellow-100 text-yellow-900 border-yellow-300',
+        accentClass: 'text-yellow-800',
+        barClass: 'bg-yellow-500',
+        visualBadge: '₱500'
+      },
+      {
+        id: 'p1000',
+        value: 1000,
+        label: '₱1,000 Bill',
+        shortLabel: '₱1,000',
+        type: 'bill',
+        targetPcs: 20,
+        rows: 2,
+        cols: 10,
+        subtotal: 20000,
+        badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
+        accentClass: 'text-sky-800',
+        barClass: 'bg-sky-600',
+        visualBadge: '₱1K'
+      }
+    ];
+
+    const STORAGE_KEY = 'peso_sense_ipon_challenge_v1';
+    const TOTAL_GOAL = 53750; // ₱53,750.00
+    const TOTAL_PIECES_GOAL = 540;
+
+    // Application State
+    let appState = createDefaultState();
+    let activeTab = 'grid';
+    let denomFilter = 'all';
+    let lastToggledKey = null;
+    let audioInitialized = false;
+
+    function createDefaultState() {
+      const circles = {};
+      DENOMINATIONS.forEach((d) => {
+        circles[d.id] = Array(d.targetPcs).fill(false);
+      });
+      return {
+        circles,
+        deposits: [],
+        soundEnabled: true
+      };
+    }
+
+    /**
+     * Format number as Philippine Peso currency
+     */
+    function formatPeso(amount) {
+      return '₱' + Number(amount || 0).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    /**
+     * Format integer with commas
+     */
+    function formatInt(num) {
+      return Number(num || 0).toLocaleString('en-PH');
+    }
+
+    /**
+     * Save state safely to localStorage
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Failed to save state to localStorage:', err);
+        showToast('Could not save progress to browser storage.', 'error');
+      }
+    }
+
+    /**
+     * Load and normalize state from localStorage
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const fresh = createDefaultState();
+
+        DENOMINATIONS.forEach((d) => {
+          if (Array.isArray(parsed.circles?.[d.id])) {
+            for (let i = 0; i < d.targetPcs; i++) {
+              fresh.circles[d.id][i] = Boolean(parsed.circles[d.id][i]);
+            }
+          }
+        });
+
+        if (Array.isArray(parsed.deposits)) {
+          fresh.deposits = parsed.deposits.filter(
+            (item) => item && typeof item.id === 'string' && typeof item.denomId === 'string'
+          );
+        }
+
+        if (typeof parsed.soundEnabled === 'boolean') {
+          fresh.soundEnabled = parsed.soundEnabled;
+        }
+
+        appState = fresh;
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+        appState = createDefaultState();
+      }
+    }
+
+    /**
+     * Play subtle synthesized sound feedback via Tone.js
+     */
+    async function playFeedbackSound(type = 'mark') {
+      if (!appState.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (!audioInitialized) {
+          await Tone.start();
+          audioInitialized = true;
+        }
+        const synth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.08 },
+          volume: -14
+        }).toDestination();
+
+        const now = Tone.now();
+        if (type === 'mark') {
+          synth.triggerAttackRelease('C6', '32n', now);
+          synth.triggerAttackRelease('G6', '32n', now + 0.045);
+        } else if (type === 'unmark') {
+          synth.triggerAttackRelease('E5', '32n', now);
+        } else if (type === 'complete') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.08);
+          synth.triggerAttackRelease('G5', '16n', now + 0.16);
+          synth.triggerAttackRelease('C6', '8n', now + 0.24);
+        }
+
+        setTimeout(() => synth.dispose(), 500);
+      } catch (_) {
+        // Ignore audio context autoplay blocks silently
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      updateSoundButtonUI();
+      showToast(appState.soundEnabled ? 'Sound effects enabled' : 'Sound effects muted', 'info');
+    }
+
+    function updateSoundButtonUI() {
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (!icon || !label) return;
+      if (appState.soundEnabled) {
+        icon.textContent = '🔊';
+        label.textContent = 'Sound On';
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Sound Off';
+      }
+    }
+
+    /**
+     * Show non-blocking toast message
+     */
+    function showToast(message, variant = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-slate-900 text-white border-slate-700',
+        error: 'bg-rose-700 text-white border-rose-600',
+        info: 'bg-indigo-900 text-white border-indigo-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${palette[variant] || palette.success}`;
+      toast.innerHTML = `
+        <span>${escapeHTML(message)}</span>
+        <button type="button" class="text-white/70 hover:text-white font-bold px-1 cursor-pointer" aria-label="Dismiss">✕</button>
+      `;
+
+      const dismissBtn = toast.querySelector('button');
+      dismissBtn.addEventListener('click', () => toast.remove());
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Compute statistics for a denomination and overall
+     */
+    function getDenomStats(denom) {
+      const arr = appState.circles[denom.id] || [];
+      const savedPcs = arr.filter(Boolean).length;
+      const remainingPcs = Math.max(0, denom.targetPcs - savedPcs);
+      const savedAmount = savedPcs * denom.value;
+      const remainingAmount = Math.max(0, denom.subtotal - savedAmount);
+      const pct = denom.targetPcs > 0 ? (savedPcs / denom.targetPcs) * 100 : 0;
+
+      return {
+        ...denom,
+        savedPcs,
+        remainingPcs,
+        savedAmount,
+        remainingAmount,
+        pct,
+        isComplete: savedPcs >= denom.targetPcs
+      };
+    }
+
+    function getOverallStats() {
+      let totalSaved = 0;
+      let totalRemaining = 0;
+      let totalPiecesSaved = 0;
+      let completedDenoms = 0;
+
+      const perDenom = DENOMINATIONS.map((d) => {
+        const stats = getDenomStats(d);
+        totalSaved += stats.savedAmount;
+        totalRemaining += stats.remainingAmount;
+        totalPiecesSaved += stats.savedPcs;
+        if (stats.isComplete) completedDenoms += 1;
+        return stats;
+      });
+
+      const totalPiecesRemaining = Math.max(0, TOTAL_PIECES_GOAL - totalPiecesSaved);
+      const completionPct = TOTAL_GOAL > 0 ? (totalSaved / TOTAL_GOAL) * 100 : 0;
+
+      let statusText = 'Not Started';
+      let badgeClasses = 'bg-slate-200/80 text-slate-700';
+      let dotClasses = 'bg-slate-500';
+      let hintText = 'Mark circles or log deposits';
+
+      if (totalSaved >= TOTAL_GOAL) {
+        statusText = 'Challenge Completed!';
+        badgeClasses = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        dotClasses = 'bg-emerald-500';
+        hintText = '₱53,750.00 goal achieved!';
+      } else if (completionPct >= 75) {
+        statusText = 'Final Stretch';
+        badgeClasses = 'bg-indigo-100 text-indigo-800 border border-indigo-200';
+        dotClasses = 'bg-indigo-600';
+        hintText = `${formatPeso(totalRemaining)} away from finish`;
+      } else if (completionPct >= 25) {
+        statusText = 'In Progress';
+        badgeClasses = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        dotClasses = 'bg-emerald-500';
+        hintText = `${completedDenoms} of 9 denominations full`;
+      } else if (totalSaved > 0) {
+        statusText = 'Getting Started';
+        badgeClasses = 'bg-amber-100 text-amber-800 border border-amber-200';
+        dotClasses = 'bg-amber-500';
+        hintText = 'Great first step on your ipon';
+      }
+
+      return {
+        perDenom,
+        totalSaved,
+        totalRemaining,
+        totalPiecesSaved,
+        totalPiecesRemaining,
+        completionPct,
+        completedDenoms,
+        statusText,
+        badgeClasses,
+        dotClasses,
+        hintText
+      };
+    }
+
+    /**
+     * Render Top KPI Summary Bar
+     */
+    function renderKPIs(overall) {
+      document.getElementById('kpiTarget').textContent = formatPeso(TOTAL_GOAL);
+      document.getElementById('kpiSaved').textContent = formatPeso(overall.totalSaved);
+      document.getElementById('kpiRemaining').textContent = formatPeso(overall.totalRemaining);
+      document.getElementById('kpiPercent').textContent = `${overall.completionPct.toFixed(1)}%`;
+      document.getElementById('kpiPieces').textContent = `${formatInt(overall.totalPiecesSaved)} / ${formatInt(TOTAL_PIECES_GOAL)}`;
+      document.getElementById('kpiPiecesRem').textContent = `${formatInt(overall.totalPiecesRemaining)} pcs left`;
+
+      const badge = document.getElementById('kpiStatusBadge');
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${overall.badgeClasses}`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${overall.dotClasses}"></span>${escapeHTML(overall.statusText)}`;
+
+      document.getElementById('kpiMilestoneHint').textContent = overall.hintText;
+      document.getElementById('kpiSavedSub').textContent =
+        overall.totalSaved > 0 ? `${overall.completedDenoms}/9 denominations complete` : 'Keep going!';
+
+      const clampedPct = Math.min(100, Math.max(0, overall.completionPct));
+      document.getElementById('overallProgressBar').style.width = `${clampedPct}%`;
+      document.getElementById('overallBarText').textContent =
+        `${formatPeso(overall.totalSaved)} of ${formatPeso(TOTAL_GOAL)} (${overall.completionPct.toFixed(1)}%)`;
+    }
+
+    /**
+     * Toggle a single circle's saved status
+     */
+    function toggleCircle(denomId, index) {
+      const denom = DENOMINATIONS.find((d) => d.id === denomId);
+      if (!denom) return;
+      const arr = appState.circles[denomId];
+      if (!arr || index < 0 || index >= arr.length) return;
+
+      const wasComplete = arr.filter(Boolean).length === denom.targetPcs;
+      const nextValue = !arr[index];
+      arr[index] = nextValue;
+      lastToggledKey = `${denomId}-${index}`;
+
+      const nowComplete = arr.filter(Boolean).length === denom.targetPcs;
+      saveState();
+      renderAll();
+
+      if (!wasComplete && nowComplete) {
+        playFeedbackSound('complete');
+        showToast(`${denom.label} complete! (${formatPeso(denom.subtotal)} saved)`, 'success');
+      } else {
+        playFeedbackSound(nextValue ? 'mark' : 'unmark');
+      }
+    }
+
+    /**
+     * Add +1 unmarked piece for a denomination
+     */
+    function addOnePiece(denomId) {
+      const denom = DENOMINATIONS.find((d) => d.id === denomId);
+      if (!denom) return;
+      const arr = appState.circles[denomId];
+      const idx = arr.findIndex((v) => !v);
+      if (idx === -1) {
+        showToast(`${denom.label} is already 100% full!`, 'info');
+        return;
+      }
+      toggleCircle(denomId, idx);
+    }
+
+    /**
+     * Remove -1 marked piece for a denomination (removes last marked)
+     */
+    function removeOnePiece(denomId) {
+      const denom = DENOMINATIONS.find((d) => d.id === denomId);
+      if (!denom) return;
+      const arr = appState.circles[denomId];
+      let lastMarkedIdx = -1;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (arr[i]) {
+          lastMarkedIdx = i;
+          break;
+        }
+      }
+      if (lastMarkedIdx === -1) {
+        showToast(`No ${denom.label} pieces marked to remove.`, 'info');
+        return;
+      }
+      toggleCircle(denomId, lastMarkedIdx);
+    }
+
+    /**
+     * Fill one row (10 circles) for a denomination
+     */
+    function fillOneRow(denomId) {
+      const denom = DENOMINATIONS.find((d) => d.id === denomId);
+      if (!denom) return;
+      const arr = appState.circles[denomId];
+
+      // Find first row that has at least one unmarked circle
+      let added = 0;
+      for (let r = 0; r < denom.rows; r++) {
+        const start = r * denom.cols;
+        const end = Math.min(denom.targetPcs, start + denom.cols);
+        let rowHasUnmarked = false;
+        for (let i = start; i < end; i++) {
+          if (!arr[i]) {
+            rowHasUnmarked = true;
+            break;
+          }
+        }
+        if (rowHasUnmarked) {
+          for (let i = start; i < end; i++) {
+            if (!arr[i]) {
+              arr[i] = true;
+              added++;
+            }
+          }
+          break;
+        }
+      }
+
+      if (added === 0) {
+        showToast(`All rows for ${denom.label} are already filled!`, 'info');
+        return;
+      }
+
+      saveState();
+      renderAll();
+      playFeedbackSound('complete');
+      showToast(`Filled ${added} ${denom.label} circle(s) (+${formatPeso(added * denom.value)})`, 'success');
+    }
+
+    /**
+     * Clear all circles for a denomination
+     */
+    function clearDenom(denomId) {
+      const denom = DENOMINATIONS.find((d) => d.id === denomId);
+      if (!denom) return;
+      const currentSaved = appState.circles[denomId].filter(Boolean).length;
+      if (currentSaved === 0) {
+        showToast(`${denom.label} is already empty.`, 'info');
+        return;
+      }
+      appState.circles[denomId] = Array(denom.targetPcs).fill(false);
+      saveState();
+      renderAll();
+      playFeedbackSound('unmark');
+      showToast(`Cleared ${denom.label} (${currentSaved} pcs unmarked)`, 'info');
+    }
+
+    /**
+     * Filter denominations in Circle Grid view
+     */
+    function setDenomFilter(filter) {
+      denomFilter = filter;
+      document.querySelectorAll('.denom-filter-btn').forEach((btn) => {
+        btn.className = 'denom-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      if (activeBtn) {
+        activeBtn.className = 'denom-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition cursor-pointer';
+      }
+      renderCircleGrid(getOverallStats());
+    }
+
+    /**
+     * Render Interactive Circle Grid View matching the poster layout
+     */
+    function renderCircleGrid(overall) {
+      const container = document.getElementById('denominationsGridContainer');
+      if (!container) return;
+
+      const filtered = overall.perDenom.filter((d) => {
+        if (denomFilter === 'coins') return d.type === 'coin';
+        if (denomFilter === 'bills') return d.type === 'bill';
+        if (denomFilter === 'incomplete') return !d.isComplete;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-sm font-semibold text-slate-700">No denominations match this filter right now.</p>
+            <button type="button" onclick="setDenomFilter('all')" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+              Show All 9 Denominations
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((d) => {
+        const arr = appState.circles[d.id];
+        const rowsHTML = [];
+
+        for (let r = 0; r < d.rows; r++) {
+          const start = r * d.cols;
+          const end = Math.min(d.targetPcs, start + d.cols);
+          const circlesHTML = [];
+
+          for (let idx = start; idx < end; idx++) {
+            const isSaved = Boolean(arr[idx]);
+            const animClass = lastToggledKey === `${d.id}-${idx}` && isSaved ? 'circle-saved-anim' : '';
+            const stateClasses = isSaved
+              ? 'bg-emerald-500 border-emerald-600 text-white shadow-2xs'
+              : 'bg-white border-slate-400 hover:border-indigo-500 hover:bg-indigo-50/50 text-transparent';
+
+            circlesHTML.push(`
+              <button
+                type="button"
+                onclick="toggleCircle('${d.id}', ${idx})"
+                aria-label="${d.label} piece ${idx + 1} of ${d.targetPcs}, ${isSaved ? 'saved' : 'unmarked'}"
+                aria-pressed="${isSaved}"
+                title="${d.label} #${idx + 1} (${formatPeso(d.value)}) — ${isSaved ? 'Saved' : 'Click to mark saved'}"
+                class="ipon-circle ${animClass} ${stateClasses} w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+              >
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            `);
+          }
+
+          rowsHTML.push(`
+            <div class="flex items-center gap-2 sm:gap-2.5">
+              ${circlesHTML.join('')}
+            </div>
+          `);
+        }
+
+        const rowTint = d.type === 'coin' ? 'bg-slate-50/80' : 'bg-indigo-50/35';
+
+        return `
+          <article class="bg-white rounded-2xl border ${d.isComplete ? 'border-emerald-300 ring-1 ring-emerald-200/70' : 'border-slate-200'} shadow-2xs p-4 sm:p-5">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+
+              <!-- Left: Denomination Tag & Target Pieces -->
+              <div class="flex items-center justify-between xl:justify-start gap-3 xl:w-52 shrink-0">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl border ${d.badgeClass} flex flex-col items-center justify-center font-extrabold text-sm shadow-2xs shrink-0 tabular-nums">
+                    <span>${d.visualBadge}</span>
+                    <span class="text-[9px] uppercase tracking-wider font-bold opacity-75">${d.type}</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-900 text-base">${d.label}</div>
+                    <div class="text-xs font-semibold text-slate-500 tabular-nums">${d.targetPcs} pcs target</div>
+                  </div>
+                </div>
+
+                ${d.isComplete ? `
+                  <span class="xl:hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                    ✓ Done
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- Center: Interactive Circle Grid (Matches Poster Rows) -->
+              <div class="flex-1 overflow-x-auto grid-scroll py-1">
+                <div class="${rowTint} inline-flex flex-col gap-2 p-3 sm:p-3.5 rounded-2xl border border-slate-200/70 min-w-max">
+                  ${rowsHTML.join('')}
+                </div>
+              </div>
+
+              <!-- Right: Subtotal & Quick Action Controls -->
+              <div class="flex flex-col sm:flex-row sm:items-center xl:flex-col xl:items-end justify-between gap-3 xl:w-56 shrink-0 pt-3 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+                <div class="sm:text-left xl:text-right">
+                  <div class="flex items-baseline sm:justify-start xl:justify-end gap-1.5 tabular-nums">
+                    <span class="text-lg font-extrabold ${d.isComplete ? 'text-emerald-700' : 'text-slate-900'}">
+                      ${formatPeso(d.savedAmount)}
+                    </span>
+                    <span class="text-xs font-medium text-slate-400">
+                      / ${formatPeso(d.subtotal)}
+                    </span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-500 tabular-nums mt-0.5">
+                    ${d.savedPcs} / ${d.targetPcs} pcs (${d.pct.toFixed(0)}%)
+                  </div>
+                </div>
+
+                <!-- Quick Controls: +1, -1, Fill Row, Clear -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="addOnePiece('${d.id}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer tabular-nums"
+                    title="Mark next unmarked ${d.label}"
+                  >
+                    +1
+                  </button>
+                  <button
+                    type="button"
+                    onclick="removeOnePiece('${d.id}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer tabular-nums"
+                    title="Unmark last saved ${d.label}"
+                  >
+                    -1
+                  </button>
+                  <button
+                    type="button"
+                    onclick="fillOneRow('${d.id}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer"
+                    title="Fill a full row of up to 10 circles"
+                  >
+                    Fill Row
+                  </button>
+                  <button
+                    type="button"
+                    onclick="clearDenom('${d.id}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 hover:border-rose-200 transition cursor-pointer"
+                    title="Clear all circles for ${d.label}"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Clear animation highlight after render so re-renders don't replay unnecessarily
+      lastToggledKey = null;
+    }
+
+    /**
+     * Render Breakdown Chart & Table View
+     */
+    function renderBreakdown(overall) {
+      const chartContainer = document.getElementById('breakdownChartContainer');
+      const tbody = document.getElementById('breakdownTableBody');
+      const tfoot = document.getElementById('breakdownTableFoot');
+      if (!chartContainer || !tbody || !tfoot) return;
+
+      // Max subtotal across denominations is ₱20,000 (₱1,000 bill)
+      const maxSubtotal = Math.max(...overall.perDenom.map((d) => d.subtotal), 1);
+
+      chartContainer.innerHTML = overall.perDenom.map((d) => {
+        const targetWidthPct = (d.subtotal / maxSubtotal) * 100;
+        const savedWidthPct = (d.savedAmount / maxSubtotal) * 100;
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm tabular-nums">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800 w-24">${d.label}</span>
+                <span class="text-xs text-slate-500">(${d.savedPcs}/${d.targetPcs} pcs)</span>
+              </div>
+              <div class="font-semibold">
+                <span class="text-emerald-700 font-bold">${formatPeso(d.savedAmount)}</span>
+                <span class="text-slate-400"> / ${formatPeso(d.subtotal)}</span>
+                <span class="ml-2 text-xs font-bold text-slate-600">(${d.pct.toFixed(0)}%)</span>
+              </div>
+            </div>
+
+            <!-- Target bar track -->
+            <div class="relative h-5 rounded-lg bg-slate-100 border border-slate-200/80 overflow-hidden">
+              <div
+                class="h-full bg-slate-200/90 transition-all duration-300"
+                style="width: ${targetWidthPct}%;"
+              ></div>
+              <div
+                class="absolute inset-y-0 left-0 ${d.barClass} transition-all duration-500 ease-out flex items-center justify-end pr-2"
+                style="width: ${savedWidthPct}%;"
+              >
+                ${savedWidthPct > 14 ? `<span class="text-[10px] font-bold text-white">${d.pct.toFixed(0)}%</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = overall.perDenom.map((d) => {
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-bold text-slate-900">
+              <span class="inline-flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-extrabold border ${d.badgeClass}">${d.visualBadge}</span>
+                <span>${d.label}</span>
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right font-medium text-slate-700">${formatInt(d.targetPcs)}</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-700">${formatInt(d.savedPcs)}</td>
+            <td class="py-3 px-3 text-right font-medium text-slate-500">${formatInt(d.remainingPcs)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-800">${formatPeso(d.subtotal)}</td>
+            <td class="py-3 px-4 text-right font-bold text-emerald-700">${formatPeso(d.savedAmount)}</td>
+            <td class="py-3 px-4 text-right font-medium text-amber-800">${formatPeso(d.remainingAmount)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${Math.min(100, d.pct)}%;"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 w-10 text-right">${d.pct.toFixed(0)}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3.5 px-4">TOTAL CHALLENGE</td>
+          <td class="py-3.5 px-3 text-right">${formatInt(TOTAL_PIECES_GOAL)}</td>
+          <td class="py-3.5 px-3 text-right text-emerald-300">${formatInt(overall.totalPiecesSaved)}</td>
+          <td class="py-3.5 px-3 text-right text-slate-300">${formatInt(overall.totalPiecesRemaining)}</td>
+          <td class="py-3.5 px-4 text-right">${formatPeso(TOTAL_GOAL)}</td>
+          <td class="py-3.5 px-4 text-right text-emerald-300">${formatPeso(overall.totalSaved)}</td>
+          <td class="py-3.5 px-4 text-right text-amber-300">${formatPeso(overall.totalRemaining)}</td>
+          <td class="py-3.5 px-4 text-right text-indigo-300">${overall.completionPct.toFixed(1)}%</td>
+        </tr>
+      `;
+    }
+
+    /**
+     * Populate denomination dropdown in Deposit Log form
+     */
+    function populateDepositSelect() {
+      const select = document.getElementById('depositDenom');
+      if (!select) return;
+      const currentVal = select.value;
+      select.innerHTML = DENOMINATIONS.map(
+        (d) => `<option value="${d.id}">${d.label} (${formatPeso(d.value)} each)</option>`
+      ).join('');
+      if (currentVal && DENOMINATIONS.some((d) => d.id === currentVal)) {
+        select.value = currentVal;
+      }
+      updateDepositPreview();
+    }
+
+    function updateDepositPreview() {
+      const denomId = document.getElementById('depositDenom')?.value;
+      const pcsInput = document.getElementById('depositPieces');
+      const pcs = Math.max(1, parseInt(pcsInput?.value || '1', 10) || 1);
+      const denom = DENOMINATIONS.find((d) => d.id === denomId) || DENOMINATIONS[0];
+      const total = pcs * denom.value;
+
+      document.getElementById('depositAmountPreview').textContent = formatPeso(total);
+      document.getElementById('depositSyncCountLabel').textContent = pcs;
+    }
+
+    /**
+     * Add a new deposit entry and optionally sync pieces to the circle grid
+     */
+    function handleAddDeposit(event) {
+      event.preventDefault();
+
+      const dateVal = document.getElementById('depositDate').value;
+      const denomId = document.getElementById('depositDenom').value;
+      const pcs = Math.max(1, parseInt(document.getElementById('depositPieces').value, 10) || 1);
+      const notes = document.getElementById('depositNotes').value.trim();
+      const syncGrid = document.getElementById('depositSyncGrid').checked;
+
+      const denom = DENOMINATIONS.find((d) => d.id === denomId);
+      if (!denom) return;
+
+      let markedOnGrid = 0;
+      if (syncGrid) {
+        const arr = appState.circles[denom.id];
+        for (let i = 0; i < arr.length && markedOnGrid < pcs; i++) {
+          if (!arr[i]) {
+            arr[i] = true;
+            markedOnGrid++;
+          }
+        }
+      }
+
+      const entry = {
+        id: 'dep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        date: dateVal || new Date().toISOString().slice(0, 10),
+        denomId: denom.id,
+        denomLabel: denom.label,
+        unitValue: denom.value,
+        pieces: pcs,
+        amount: pcs * denom.value,
+        syncedToGrid: syncGrid,
+        notes
+      };
+
+      appState.deposits.push(entry);
+      saveState();
+      renderAll();
+      playFeedbackSound('complete');
+
+      document.getElementById('depositNotes').value = '';
+      document.getElementById('depositPieces').value = '1';
+      updateDepositPreview();
+
+      if (syncGrid && markedOnGrid < pcs) {
+        showToast(
+          `Logged ${formatPeso(entry.amount)} (${markedOnGrid} of ${pcs} ${denom.label} circles marked — grid full).`,
+          'info'
+        );
+      } else {
+        showToast(`Logged ${pcs} × ${denom.label} (${formatPeso(entry.amount)})`, 'success');
+      }
+    }
+
+    /**
+     * Delete a deposit entry from history
+     */
+    function deleteDeposit(entryId) {
+      const idx = appState.deposits.findIndex((d) => d.id === entryId);
+      if (idx === -1) return;
+      const removed = appState.deposits[idx];
+      appState.deposits.splice(idx, 1);
+      saveState();
+      renderAll();
+      playFeedbackSound('unmark');
+      showToast(`Removed deposit entry of ${formatPeso(removed.amount)}`, 'info');
+    }
+
+    /**
+     * Render Deposit History Table & Running Total
+     */
+    function renderDepositLog() {
+      const tbody = document.getElementById('depositLogBody');
+      const emptyState = document.getElementById('depositEmptyState');
+      const loggedTotalEl = document.getElementById('loggedTotalAmount');
+      const badgeEl = document.getElementById('logCountBadge');
+      if (!tbody || !emptyState || !loggedTotalEl || !badgeEl) return;
+
+      const deposits = appState.deposits;
+      badgeEl.textContent = deposits.length;
+
+      let runningTotal = 0;
+      const withRunning = deposits.map((d) => {
+        runningTotal += Number(d.amount || 0);
+        return { ...d, runningTotal };
+      });
+
+      loggedTotalEl.textContent = formatPeso(runningTotal);
+
+      if (withRunning.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      // Display newest first while keeping chronological running totals
+      const displayRows = [...withRunning].reverse();
+
+      tbody.innerHTML = displayRows.map((row) => {
+        const denomObj = DENOMINATIONS.find((x) => x.id === row.denomId);
+        const badgeClass = denomObj ? denomObj.badgeClass : 'bg-slate-100 text-slate-700 border-slate-200';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 whitespace-nowrap text-slate-700 font-medium">${escapeHTML(row.date)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold border ${badgeClass}">
+                ${escapeHTML(row.denomLabel)}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-800">${formatInt(row.pieces)}</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-700">${formatPeso(row.amount)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-indigo-700">${formatPeso(row.runningTotal)}</td>
+            <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${escapeHTML(row.notes || '')}">
+              ${row.notes ? escapeHTML(row.notes) : '<span class="text-slate-300">—</span>'}
+            </td>
+            <td class="py-3 px-3 text-center">
+              <button
+                type="button"
+                onclick="deleteDeposit('${row.id}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer"
+                title="Delete entry"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Tab Navigation
+     */
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btn.setAttribute('aria-selected', 'false');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
+
+      ['grid', 'breakdown', 'log'].forEach((name) => {
+        const panel = document.getElementById(`panel-${name}`);
+        if (panel) {
+          panel.classList.toggle('hidden', name !== tabName);
+        }
+      });
+
+      const filterBar = document.getElementById('gridFilterBar');
+      if (filterBar) {
+        filterBar.classList.toggle('hidden', tabName !== 'grid');
+      }
+    }
+
+    /**
+     * Export Challenge Progress & Deposit Log to JSON file
+     */
+    function exportBackupJSON() {
+      try {
+        const overall = getOverallStats();
+        const payload = {
+          app: 'Peso Sense Ipon Challenge',
+          exportedAt: new Date().toISOString(),
+          targetGoal: TOTAL_GOAL,
+          totalSaved: overall.totalSaved,
+          totalPiecesSaved: overall.totalPiecesSaved,
+          data: appState
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `peso-sense-ipon-backup-${stamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        showToast('Backup JSON downloaded!', 'success');
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('Could not export JSON backup.', 'error');
+      }
+    }
+
+    /**
+     * Import Challenge Progress & Deposit Log from JSON file
+     */
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const source = parsed.data && parsed.data.circles ? parsed.data : parsed;
+          if (!source || typeof source.circles !== 'object') {
+            throw new Error('Invalid backup structure');
+          }
+
+          const restored = createDefaultState();
+          DENOMINATIONS.forEach((d) => {
+            if (Array.isArray(source.circles[d.id])) {
+              for (let i = 0; i < d.targetPcs; i++) {
+                restored.circles[d.id][i] = Boolean(source.circles[d.id][i]);
+              }
+            }
+          });
+
+          if (Array.isArray(source.deposits)) {
+            restored.deposits = source.deposits;
+          }
+          if (typeof source.soundEnabled === 'boolean') {
+            restored.soundEnabled = source.soundEnabled;
+          }
+
+          appState = restored;
+          saveState();
+          updateSoundButtonUI();
+          renderAll();
+          showToast('Challenge backup imported successfully!', 'success');
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Invalid JSON backup file. Please select a valid backup.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Reset Modal Controls
+     */
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmResetChallenge() {
+      const soundPref = appState.soundEnabled;
+      appState = createDefaultState();
+      appState.soundEnabled = soundPref;
+      saveState();
+      closeResetModal();
+      renderAll();
+      playFeedbackSound('unmark');
+      showToast('Ipon Challenge reset to ₱0.00.', 'info');
+    }
+
+    /**
+     * Master Render Function
+     */
+    function renderAll() {
+      const overall = getOverallStats();
+      renderKPIs(overall);
+      renderCircleGrid(overall);
+      renderBreakdown(overall);
+      renderDepositLog();
+    }
+
+    /**
+     * Initialize App on Load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateSoundButtonUI();
+      populateDepositSelect();
+
+      const dateInput = document.getElementById('depositDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      // Close reset modal on backdrop click or Escape key
+      const modal = document.getElementById('resetModal');
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) closeResetModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeResetModal();
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
